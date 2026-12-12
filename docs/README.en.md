@@ -100,9 +100,9 @@ Both repositories stay in sync automatically:
 - GitHub: <https://github.com/BENDER35/panic-paginas>
 - GitLab: <https://gitlab.com/BENDER_5000/panic-paginas>
 
-A push to either side triggers its CI, which runs
-[`scripts/mirror-push.sh`](../scripts/mirror-push.sh)
-(`.github/workflows/mirror-to-gitlab.yml` or `.gitlab-ci.yml`):
+GitHub → GitLab direction: the GitHub workflow
+(`.github/workflows/mirror-to-gitlab.yml`) runs
+[`scripts/mirror-push.sh`](../scripts/mirror-push.sh):
 
 1. It compares source and destination refs (`ls-remote`). If equal, it
    exits doing nothing — this prevents mirror loops.
@@ -112,18 +112,28 @@ A push to either side triggers its CI, which runs
 3. If the destination is an ancestor of the source, it runs
    `push --mirror`.
 
-Credentials (never in code): the `GITLAB_MIRROR_TOKEN` secret on GitHub
-and the masked `GITHUB_MIRROR_TOKEN` variable on GitLab. If a token
-expires or is revoked, renew it on both sides; the workflows will fail
-visibly until then. To force a manual sync, use *workflow_dispatch* on
-GitHub or re-run the pipeline on GitLab.
+GitLab → GitHub direction: GitLab's native *push mirror* (Settings →
+Repository → Mirroring, push remote mirror), run on GitLab's servers.
+This mechanism was chosen because an automatic CI job on GitLab.com
+failed with `ci_quota_exceeded` (CI quota exhausted; the job never even
+started), while the native mirror consumes no CI minutes. The job in
+`.gitlab-ci.yml` is kept as a manual fallback only.
+
+Credentials (never in code): the `GITLAB_MIRROR_TOKEN` secret on GitHub,
+the GitLab mirror URL with an embedded GitHub token, and the masked
+`GITHUB_MIRROR_TOKEN` variable (fallback) on GitLab. If a token expires
+or is revoked, renew it and store it again; the GitHub workflow will
+fail visibly until then. To force a manual sync, use
+*workflow_dispatch* on GitHub or
+`POST /projects/:id/remote_mirrors/:id/sync` via the GitLab API.
 
 ## 5. ZIP releases
 
 Every tagged version (`vX.Y.Z`) publishes `panic-paginas-vX.Y.Z.zip` as
 an asset on the *Releases* pages of both GitHub and GitLab. The ZIP is
 built with `git archive` from the tag and contains code and
-documentation — no secrets or local files.
+documentation — no secrets or local files. Build it with
+`scripts/build-release-zip.sh vX.Y.Z`.
 
 ## 6. Security
 

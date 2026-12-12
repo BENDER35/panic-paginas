@@ -102,9 +102,9 @@ Dambos repositorios caltiénense sincronizaos automáticamente:
 - GitHub: <https://github.com/BENDER35/panic-paginas>
 - GitLab: <https://gitlab.com/BENDER_5000/panic-paginas>
 
-Un emburrón (push) a cualquier llau dispara la so CI, que executa
-[`scripts/mirror-push.sh`](../scripts/mirror-push.sh)
-(`.github/workflows/mirror-to-gitlab.yml` o `.gitlab-ci.yml`):
+Sentíu GitHub → GitLab: el workflow de GitHub
+(`.github/workflows/mirror-to-gitlab.yml`) executa
+[`scripts/mirror-push.sh`](../scripts/mirror-push.sh):
 
 1. Compara les referencies (`ls-remote`) d'orixe y destín. Si son
    iguales, termina ensin facer nada — esto evita bucles ente espeyos.
@@ -113,19 +113,29 @@ Un emburrón (push) a cualquier llau dispara la so CI, que executa
    sobrescribir: la diverxencia resuélvese a mano.
 3. Si'l destín ye un ancestru del orixe, fai `push --mirror`.
 
+Sentíu GitLab → GitHub: *push mirror* nativu de GitLab (Settings →
+Repository → Mirroring, espeyu remotu d'emburrón), executáu nos
+servidores de GitLab. Escuyóse esti mecanismu porque un job automáticu
+de CI en GitLab.com falló con `ci_quota_exceeded` (cuota de CI
+escosada; el job nin siquier arrancaba), mentanto que l'espeyu nativu
+nun consume minutos de CI. El job de `.gitlab-ci.yml` queda solo como
+respaldu manual.
+
 Credenciales (nunca nel códigu): el secretu `GITLAB_MIRROR_TOKEN` en
-GitHub y la variable mazcarada `GITHUB_MIRROR_TOKEN` en GitLab. Si un
-token caduca o se revoca, hai que renovalu en dambos llaos; los workflows
-fallarán visiblemente hasta facelo. Pa forzar una sincronización manual:
-*Actions/workflow_dispatch* en GitHub o executar otra vegada'l pipeline
-en GitLab.
+GitHub, la URL del espeyu de GitLab con un token de GitHub embebíu y la
+variable mazcarada `GITHUB_MIRROR_TOKEN` (respaldu) en GitLab. Si un
+token caduca o se revoca, hai que renovalu y guardalu otra vegada; el
+workflow de GitHub fallará visiblemente hasta facelo. Pa forzar una
+sincronización manual: *Actions/workflow_dispatch* en GitHub o
+`POST /projects/:id/remote_mirrors/:id/sync` na API de GitLab.
 
 ## 5. Versiones en ZIP
 
 Cada versión etiquetada (`vX.Y.Z`) publica `panic-paginas-vX.Y.Z.zip`
 como axuntu nes páxines *Releases* de GitHub y de GitLab. El ZIP fórmase
 con `git archive` dende la etiqueta y contién códigu y documentación,
-ensin secretos nin ficheros llocales.
+ensin secretos nin ficheros llocales. Pa xeneralu:
+`scripts/build-release-zip.sh vX.Y.Z`.
 
 ## 6. Seguridá
 

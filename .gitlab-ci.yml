@@ -1,7 +1,12 @@
-# Mirror bidireccional: este job empuja GitLab -> GitHub.
+# RESPALDO MANUAL únicamente.
+# El espejo GitLab -> GitHub activo es el push-mirror nativo de GitLab
+# (Proyecto > Settings > Repository > Mirroring > push mirror), que se
+# ejecuta en los servidores de GitLab sin consumir minutos de CI.
+# (Un job automático aquí falló con ci_quota_exceeded: la cuota de CI
+# de GitLab.com estaba agotada y el job ni siquiera arrancaba.)
 # El sentido GitHub -> GitLab lo hace el workflow de GitHub
-# (.github/workflows/mirror-to-gitlab.yml). La guarda anti-bucle está en
-# scripts/mirror-push.sh: si ambos refs ya son idénticos, no hace nada.
+# (.github/workflows/mirror-to-gitlab.yml) con scripts/mirror-push.sh,
+# que incluye guarda anti-bucle y anti-divergencia.
 stages:
   - mirror
 
@@ -9,9 +14,9 @@ mirror-to-github:
   stage: mirror
   image: alpine:3.21
   rules:
-    - if: $CI_PIPELINE_SOURCE == "push"
     - if: $CI_PIPELINE_SOURCE == "web"
-  allow_failure: false
+      when: manual
+  allow_failure: true
   before_script:
     - apk add --no-cache git bash >/dev/null
   script:
