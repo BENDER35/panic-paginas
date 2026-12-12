@@ -1,11 +1,15 @@
-name: Mirror GitHub -> GitLab (bidireccional)
+name: Mirror GitHub -> GitLab
 
 on:
   push:
+    branches: ['**']
+    tags: ['**']
+  schedule:
+    - cron: '23 */6 * * *'
   workflow_dispatch:
 
 concurrency:
-  group: mirror-to-gitlab
+  group: mirror-to-gitlab-${{ github.repository }}
   cancel-in-progress: false
 
 permissions:
@@ -13,13 +17,20 @@ permissions:
 
 jobs:
   mirror:
+    name: GitHub -> GitLab (sin force)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Push mirror a GitLab (con guarda anti-bucle y anti-divergencia)
+      - name: Empujar ramas y etiquetas a GitLab
         env:
-          MIRROR_SOURCE_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
-          MIRROR_DEST_URL: https://oauth2:${{ secrets.GITLAB_MIRROR_TOKEN }}@gitlab.com/BENDER_5000/panic-paginas.git
-        run: bash scripts/mirror-push.sh
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+          GITLAB_MIRROR_TOKEN: ${{ secrets.GITLAB_MIRROR_TOKEN }}
+          GL_TOKEN: ${{ secrets.GL_TOKEN }}
+        run: |
+          if [ -z "${GITLAB_TOKEN:-}${GITLAB_MIRROR_TOKEN:-}${GL_TOKEN:-}" ]; then
+            echo "::warning::Falta GITLAB_TOKEN/GITLAB_MIRROR_TOKEN en Secrets: espejo omitido (configuralo, ver PLATAFORMAS.md)"
+            exit 0
+          fi
+          bash scripts/mirror.sh --to gitlab

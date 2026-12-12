@@ -49,3 +49,20 @@ L'archivu ZIP de cada versión ta nes páxines *Releases* de dambos
 repositorios (`panic-paginas-vX.Y.Z.zip`).
 
 Licencia / License / Llicencia: MIT — ver [`LICENSE`](LICENSE).
+
+<!-- PLATAFORMAS:INICIO -->
+## Plataformas: Windows · Android (APK) · Termux y espejo GitHub <-> GitLab
+
+| Plataforma | Versión en este repo | Uso |
+|---|---|---|
+| Linux | Programa principal del repo (`paginas_amarillas_ejemplo_contexto.py`) | Ejecuta el programa como indica el README principal |
+| Windows | `windows/panic-paginas.cmd` / `windows/panic-paginas.ps1` | `powershell -ExecutionPolicy Bypass -File windows\panic-paginas.ps1 --list` · `windows\panic-paginas.cmd` |
+| Android (APK) | `android/panic-paginas.apk` (WebView + puente a Termux) | Instala el APK y pulsa «Ejecutar en Termux» (requiere Termux de F-Droid) |
+| Termux | `termux/panic-paginas.sh` | `bash termux/panic-paginas.sh --install` · `bash termux/panic-paginas.sh --list` · `bash termux/panic-paginas.sh --run 1` |
+
+- **Espejo bidireccional automático:** GitHub: https://github.com/BENDER35/panic-paginas · GitLab: https://gitlab.com/BENDER_5000/panic-paginas
+- GitLab → GitHub: *push mirror* nativo de GitLab (Settings → Repository → Mirroring) + respaldo `mirror-pull-gitlab.yml`.
+- GitHub → GitLab: workflow `mirror-to-gitlab.yml` + `scripts/mirror.sh --to gitlab` (sin `--force`; si diverge, avisa).
+- Verificar sin escribir: `bash scripts/mirror.sh --to gitlab --verify` y `bash scripts/mirror.sh --to github --verify`.
+- Detalle completo y comandos de compilación: [`PLATAFORMAS.md`](PLATAFORMAS.md).
+<!-- PLATAFORMAS:FIN -->
