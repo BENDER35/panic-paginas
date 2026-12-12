@@ -1,0 +1,14 @@
+# Secretos y estado local: nunca al repositorio
+sos_config.json
+.env
+*.log
+sos_log.txt
+.sos_last_sent
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Artefactos locales de release
+dist/
+*.zip

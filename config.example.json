@@ -1,0 +1,16 @@
+{
+  "emergency_contacts": ["contacto1@ejemplo.com", "contacto2@ejemplo.com"],
+  "subject_prefix": "[SOS]",
+  "cooldown_seconds": 60,
+  "accounts": [
+    {
+      "name": "outlook-principal",
+      "host": "smtp-mail.outlook.com",
+      "port": 587,
+      "username": "tu-cuenta@outlook.com",
+      "from": "tu-cuenta@outlook.com",
+      "password_env": "OUTLOOK_PASSWORD",
+      "use_tls": true
+    }
+  ]
+}
