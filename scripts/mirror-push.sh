@@ -30,20 +30,23 @@ git clone --quiet --mirror "$MIRROR_SOURCE_URL" "$TMP/src.git"
 
 # Guarda de seguridad: aborta si el destino tiene algo que el origen no
 # tiene (divergencia o borrados), en vez de sobrescribir con --mirror.
+# OJO: la comprobación debe hacerse en un clone SEPARADO. Si se fetchean
+# refs del destino dentro de src.git, `push --mirror` intentaría subirlas
+# y GitLab las rechaza ("deny updating a hidden ref").
 if [ -n "$DST_REFS" ]; then
-  git -C "$TMP/src.git" fetch --quiet "$MIRROR_DEST_URL" \
-      '+refs/heads/*:refs/remotes/dest/*' '+refs/tags/*:refs/remotes/dest-tags/*' || true
+  git clone --quiet --mirror "$MIRROR_DEST_URL" "$TMP/check.git"
+  git -C "$TMP/check.git" fetch --quiet "$MIRROR_SOURCE_URL" \
+      '+refs/heads/*:refs/check-src/*' '+refs/tags/*:refs/check-src-tags/*' || true
   while read -r sha ref; do
     [ -n "${sha:-}" ] || continue
     case "$ref" in
       refs/heads/*)
         branch="${ref#refs/heads/}"
-        target="refs/heads/$branch"
-        if [ ! -e "$TMP/src.git/$target" ] && ! git -C "$TMP/src.git" show-ref --verify --quiet "$target"; then
+        if ! git -C "$TMP/src.git" show-ref --verify --quiet "refs/heads/$branch"; then
           echo "ERROR: el destino tiene la rama '$branch' ausente en el origen (posible borrado). Aborto." >&2
           exit 1
         fi
-        if ! git -C "$TMP/src.git" merge-base --is-ancestor "$sha" "$target"; then
+        if ! git -C "$TMP/check.git" merge-base --is-ancestor "$sha" "refs/check-src/$branch"; then
           echo "ERROR: divergencia en la rama '$branch' (el destino no es ancestro del origen). Resuélvelo a mano." >&2
           exit 1
         fi
@@ -54,7 +57,7 @@ if [ -n "$DST_REFS" ]; then
           echo "ERROR: el destino tiene el tag '$tag' ausente en el origen. Aborto." >&2
           exit 1
         fi
-        dst_commit="$(git -C "$TMP/src.git" rev-parse "$sha^{commit}" 2>/dev/null || echo "$sha")"
+        dst_commit="$(git -C "$TMP/check.git" rev-parse "$sha^{commit}" 2>/dev/null || echo "$sha")"
         src_commit="$(git -C "$TMP/src.git" rev-parse "refs/tags/$tag^{commit}")"
         if [ "$dst_commit" != "$src_commit" ]; then
           echo "ERROR: el tag '$tag' apunta a commits distintos en origen y destino. Aborto." >&2
